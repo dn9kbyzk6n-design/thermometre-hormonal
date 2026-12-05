@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outil d’évaluation des contraceptifs oraux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: doux, clinique, rassurant — beaucoup d'air, peu de teintes
+   IDEA: un thermomètre médical : chaque section a sa colonne de mercure qui monte avec les réponses
+   PICTURE: le thermomètre de la section en cours, puis un mur de thermomètres au bilan
+   COLOUR and TYPE: framboise profonde #7a1f3d, rose pâle, mercure rouge #e0393e; DM Serif Display + Figtree
+   LAYOUT: une colonne calme, une section par écran, boutons pleine largeur sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1216);--ink:light-dark(#2a1a20,#f4e9ec);--soft:light-dark(#6e5a61,#bfa9b0);--berry:light-dark(#7a1f3d,#f08bab);--blush:light-dark(#f8e8ed,#2b1b21);--line:light-dark(#ecd7de,#3d2930);--hg:#e0393e;--ok:light-dark(#2f7d5b,#6fd1a4);--warn:light-dark(#b9730a,#f0b44c);--card:light-dark(#fff,#221820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--berry);color:#fff;padding:18px max(5vw,16px) 14px;position:sticky;top:0;z-index:5}
+:root[data-theme=dark] .top{color:#1a1216}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .top{color:#1a1216}}
+.top .row{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top h1{font-size:22px}
+.top small{font-size:13px;opacity:.85;white-space:nowrap}
+.prog{max-width:760px;margin:10px auto 0;height:6px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.prog i{display:block;height:100%;background:currentColor;width:0;transition:width .3s}
+main{max-width:760px;margin:auto;padding:28px max(5vw,16px) 120px}
+.lead{color:var(--soft);margin:10px 0 22px;max-width:62ch}
+.sechead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:18px}
+.sechead h2{font-size:clamp(30px,6vw,44px);color:var(--berry)}
+.therm{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tube{width:22px;height:120px;border-radius:11px;background:var(--blush);border:2px solid var(--line);position:relative;overflow:hidden}
+.tube i{position:absolute;bottom:0;left:0;right:0;background:var(--hg);transition:height .35s}
+.tube::after{content:"";position:absolute;left:0;right:0;bottom:20%;border-top:1px dashed var(--soft)}
+.tube::before{content:"";position:absolute;left:0;right:0;bottom:40%;border-top:1px dashed var(--soft);z-index:1}
+.bulb{width:38px;height:38px;border-radius:50%;background:var(--hg);margin-top:-14px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;border:2px solid var(--line)}
+.therm b{font-size:13px;color:var(--soft);font-weight:600}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.q p{margin:0 0 10px;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.opts.yn{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
+.opts button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;padding:4px 6px;line-height:1.15;font-size:14px}
+.opts button.na{grid-column:1/-1;font-size:13px;color:var(--soft)}
+.opts button span{display:block;font-size:12px;color:var(--soft)}
+.opts button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:var(--bg)}
+.opts button[aria-pressed=true] span{color:inherit;opacity:.85}
+.hint{font-size:13px;color:var(--soft);margin-top:8px}
+.t3{background:var(--blush);color:var(--soft)}
+.alert{background:light-dark(#fde8e8,#3a1517);border:2px solid var(--hg);border-radius:14px;padding:14px 16px;margin:14px 0;font-weight:600}
+.alert a{color:inherit}
+.field{display:grid;gap:4px;margin:12px 0}
+.field label{font-weight:500}
+.opts.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts.chips button{flex:0 1 auto;padding:6px 14px}
+select{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+.field input{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--berry);min-height:44px;display:flex;align-items:center}details p{margin:8px 0}
+.flag{font-size:13px;font-weight:600;grid-column:1/-1;min-height:1em}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(5vw,16px)}
+.nav .row{max-width:760px;margin:auto;display:flex;gap:10px}
+.btn{min-height:48px;border-radius:12px;border:1.5px solid var(--berry);background:transparent;color:var(--berry);font-weight:600;padding:0 18px;cursor:pointer}
+.btn.main{background:var(--berry);color:var(--bg);flex:1}
+.btn[hidden]{display:none}
+</style>
+<header class="top">
+  <div class="row"><h1>Outil d’évaluation des contraceptifs oraux</h1><small id="stepTxt">Étape 1</small></div>
+  <div class="prog"><i id="bar"></i></div>
+</header>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.res h2{font-size:clamp(32px,7vw,48px);color:var(--berry)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 8px;margin:22px 0;padding:18px 10px;background:var(--blush);border-radius:16px}
+.wall .therm{text-align:center}
+.wall .therm b{color:var(--ink);font-size:13px;line-height:1.2}
+.wall .therm em{font-style:normal;font-size:12px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--card)}
+.box h3{margin:0 0 6px;font-size:17px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:1px}
+.t0{background:light-dark(#e2f3ea,#173328);color:var(--ok)}.t1{background:light-dark(#fbefd9,#3a2a10);color:var(--warn)}.t2{background:light-dark(#fde3e3,#3a1517);color:var(--hg)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:10}
+.dlg>div{background:var(--card);border-radius:16px;padding:20px;max-width:360px}
+.dlg .row{display:flex;gap:10px;margin-top:14px}
+.note{font-size:13px;color:var(--soft);margin-top:24px}
+</style>
+<div class="nav"><div class="row">
+  <button class="btn" id="prev">Précédent</button>
+  <button class="btn main" id="next">Suivant</button>
+</div></div>
+
+<script>
+{
+const S=[["Absent",0],["Léger",1],["Modéré",2],["Intense",3],["Ne s'applique pas / Je ne sais pas","na"]];
+const SEC=[
+{id:"A",t:"Effet de l'éthinylestradiol trop fort",d:"Signes surtout présents pendant les jours de prise, qui diminuent pendant la semaine sans hormones.",q:["Nausées, surtout le matin ou en début de plaquette","Seins tendus, gonflés ou douloureux","Gonflement : ventre ballonné, bagues serrées, chevilles enflées","Poids qui monte et redescend de 1 à 2 kg selon la semaine de la plaquette","Maux de tête pendant les jours de prise","Pertes vaginales blanches plus abondantes","Irritabilité, nervosité","Taches brunes sur le visage (masque de grossesse)","Jambes lourdes, petites varices","Tension artérielle plus élevée qu'avant la pilule (mesurée)"],p:"Pilule moins dosée en éthinylestradiol (ex. 20 µg)."},
+{id:"B",t:"Effet de l'éthinylestradiol trop faible",d:"Plus fréquent avec les pilules faiblement dosées (20 µg ou moins) ou pendant la semaine sans hormones.",q:["Saignotements ou pertes brunes entre les jours 1 et 10 de la plaquette","Sécheresse vaginale","Douleur pendant les relations sexuelles","Baisse du désir sexuel","Bouffées de chaleur ou sueurs nocturnes","Humeur fragile, pleurs faciles","Maux de tête ou migraine pendant la semaine sans hormones","Difficulté de concentration, oublis"],p:"Pilule un peu plus dosée en éthinylestradiol, ou semaine sans hormones raccourcie (24/4) ou supprimée."},
+{id:"C",t:"Effet progestatif trop fort",d:"Signes qui s'installent graduellement et persistent tout au long de la plaquette.",q:["Fatigue persistante, manque d'énergie","Humeur triste, découragement, perte d'intérêt","Appétit augmenté, fringales","Prise de poids qui s'installe peu à peu et ne redescend pas, même pendant la pause","Somnolence, sommeil lourd","Infections vaginales à levures à répétition"],p:"Progestatif différent ou moins puissant."},
+{id:"D",t:"Effet progestatif trop faible",d:"Signes surtout dans la 2e moitié de la plaquette et pendant les règles.",q:["Saignotements ou saignements entre les jours 11 et 21 de la plaquette","Règles abondantes (protection changée aux 2 heures ou moins)","Règles qui durent plus de 5 jours","Crampes menstruelles douloureuses"],p:"Progestatif plus puissant."},
+{id:"E",t:"Effets androgéniques",d:"Dépendent surtout du type de progestatif : le lévonorgestrel est le plus androgénique, la drospirénone et le diénogest le moins.",q:["Acné (visage, dos, poitrine)","Peau ou cuir chevelu gras","Poils plus nombreux (menton, lèvre, ventre)","Cheveux qui s'éclaircissent sur le dessus de la tête","Prise de poids concentrée au ventre"],p:"Progestatif moins androgénique (ex. drospirénone, diénogest, norgestimate, désogestrel)."},
+{id:"G1",t:"Thyroïde ralentie",d:"Peut imiter un déséquilibre de la pilule. La pilule modifie certaines mesures de la thyroïde, mais la TSH reste fiable.",q:["Fatigue dès le réveil, même après une bonne nuit","Frilosité, mains et pieds froids","Peau sèche, rugueuse","Cheveux secs, cassants ou qui tombent; sourcils clairsemés sur le côté","Constipation","Prise de poids malgré des habitudes stables","Visage ou paupières bouffis le matin","Lenteur, pensée au ralenti"],p:"Demander une TSH avant de changer de pilule."},
+{id:"G2",t:"Thyroïde accélérée",d:"Signes d'une TSH basse.",q:["Palpitations, cœur qui bat vite au repos","Chaleur excessive, transpiration","Perte de poids sans effort","Tremblements fins des mains, anxiété"],p:"Demander une TSH."},
+{id:"H",t:"Vitamine B12",d:"Risque plus grand chez les femmes végétariennes ou véganes, ou qui prennent de la metformine ou un médicament contre l'acidité gastrique.",q:["Fatigue, faiblesse","Picotements ou engourdissements aux mains ou aux pieds","Langue lisse, rouge ou douloureuse","Aphtes ou coins de la bouche fendillés","Essoufflement à l'effort léger","Oublis, difficulté à trouver ses mots","Équilibre moins sûr, démarche instable","Teint pâle"],p:"Demander un dosage de B12."},
+{id:"I",t:"Fer",d:"La pilule réduit souvent les pertes de sang, mais des règles abondantes ou une alimentation pauvre en fer gardent le risque élevé.",q:["Fatigue, endurance réduite","Essoufflement ou cœur qui s'emballe à l'effort","Teint pâle, intérieur des paupières pâle","Chute de cheveux diffuse","Ongles mous, cassants ou en forme de cuillère","Envie de croquer de la glace","Jambes impatientes le soir","Mains et pieds froids","Étourdissements en se levant"],p:"Demander la ferritine et l'hémoglobine."},
+{id:"J",t:"Vitamine D",d:"Au Québec, le soleil d'octobre à mars est trop faible pour que la peau fabrique assez de vitamine D.",q:["Douleurs aux os (dos, côtes, tibias)","Douleurs ou faiblesse musculaires, surtout aux cuisses","Crampes musculaires","Fatigue plus marquée l'hiver","Humeur plus basse l'hiver","Rhumes et infections fréquents"],p:"Demander la vitamine D, surtout en fin d'hiver."}
+];
+const ALERTS=["Douleur intense au ventre","Douleur ou serrement dans la poitrine, essoufflement soudain, toux avec du sang","Mal de tête soudain et violent, ou migraine nouvelle avec aura (zigzags lumineux)","Vision brouillée, difficulté à parler, engourdissement ou faiblesse d'un côté du corps","Douleur, enflure, chaleur ou rougeur d'un mollet ou d'une cuisse","Peau ou blanc des yeux qui jaunit","Humeur très sombre, idées noires"];
+const CYCLE=[["Pas de règles pendant la semaine sans hormones, 2 cycles de suite","Faire un test de grossesse; sinon, souvent une muqueuse utérine mince (effet de l'éthinylestradiol trop faible)."],["Saignements irréguliers qui persistent après 3 mois","Pilule mal adaptée, oublis, interaction ou autre cause à vérifier."],["Saignements après les relations sexuelles","À faire examiner (col de l'utérus, infection transmissible sexuellement)."],["Oubli, vomissements ou diarrhée importante ce mois-ci","Efficacité réduite : condom en appoint et avis du pharmacien."],["Nouveau médicament ou produit naturel (ex. millepertuis, certains antiépileptiques)","Interaction possible qui diminue l'efficacité."],["Fumeuse de 35 ans ou plus","Pilule combinée généralement déconseillée : en parler."]];
+const PILLS=[
+["Alesse, Aviane, Alysena","20","Lévonorgestrel","21/7","0,10 mg"],
+["Min-Ovral, Portia, Ovima","30","Lévonorgestrel","21/7","0,15 mg"],
+["Triquilar, Triphasil (triphasique)","Variable (triphasique)","Lévonorgestrel","21/7","0,05 / 0,075 / 0,125 mg (avec 30 / 40 / 30 µg d'éthinylestradiol)"],
+["Seasonale","30","Lévonorgestrel","Prolongé (84/7)","0,15 mg"],
+["Seasonique","30","Lévonorgestrel","Prolongé (84/7)","0,15 mg (puis 7 jours à 10 µg d'éthinylestradiol seul)"],
+["Marvelon, Apri, Freya","30","Désogestrel","21/7","0,15 mg"],
+["Mercilon","20","Désogestrel","21/7","0,15 mg"],
+["Linessa (triphasique)","25","Désogestrel","21/7","0,10 / 0,125 / 0,15 mg"],
+["Cyclen","35","Norgestimate","21/7","0,25 mg"],
+["Tri-Cyclen (triphasique)","35","Norgestimate","21/7","0,18 / 0,215 / 0,25 mg"],
+["Tri-Cyclen Lo (triphasique)","25","Norgestimate","21/7","0,18 / 0,215 / 0,25 mg"],
+["Yasmin, Zarah","30","Drospirénone","21/7","3 mg"],
+["Yaz, Yaz Plus, Mya","20","Drospirénone","24/4","3 mg"],
+["Nextstellis","Estétrol (E4)","Drospirénone","24/4","3 mg"],
+["Diane-35, Cyestra-35","35","Cyprotérone","21/7","2 mg"],
+["Lolo","10","Noréthindrone","24/4","1 mg (puis 2 jours d'éthinylestradiol seul)"],
+["Minestrin 1/20","20","Noréthindrone","21/7","1 mg"],
+["Loestrin 1.5/30","30","Noréthindrone","21/7","1,5 mg"],
+["Select 1/35, Brevicon 1/35","35","Noréthindrone","21/7","1 mg"]];
+const CH={
+dose:{l:"Dose d'éthinylestradiol",h:"Le chiffre en µg (microgrammes) inscrit sur la boîte, par exemple 20 ou 30. Plus il est bas, plus la pilule est « légère ».",o:["10","20","25","30","35","Variable (triphasique)","Estétrol (E4)","Je ne sais pas"]},
+prog:{l:"Progestatif",h:"La 2e hormone de la pilule. Son nom est sur la boîte, à côté de l'éthinylestradiol.",o:["Lévonorgestrel","Désogestrel","Norgestimate","Drospirénone","Diénogest","Cyprotérone","Noréthindrone","Je ne sais pas"]},
+schema:{l:"Façon de la prendre",h:"Pré-cochée selon la pilule; changez-la si vous la prenez autrement. 21/7 : 21 comprimés puis 7 jours de pause. 24/4 : 24 comprimés actifs et 4 sans hormones. Prolongé : plusieurs plaquettes de suite, règles aux 3 mois. Continu : aucune pause.",o:["21/7","24/4","Prolongé (84/7)","Continu","Je ne sais pas"],lab:{"21/7":"21/7 (cycle de 28 jours)","Continu":"En continu (sans pause)"}},
+mois:{l:"Depuis combien de temps",h:"Les effets des 3 premiers mois s'atténuent souvent d'eux-mêmes.",o:["Moins de 3 mois","3 à 6 mois","6 à 12 mois","Plus d'un an"]}};
+const known=()=>PILLS.some(x=>x[0]===st.info.nom);
+const INFO=[["nom","Pilule"],["dose","Dose d'éthinylestradiol (µg)"],["prog","Progestatif"],["pdose","Dose de progestatif"],["schema","Schéma"],["mois","Depuis"]];
+const chips=k=>`<div class="field"><b>${CH[k].l}</b><span class="hint" style="margin:0">${CH[k].h}</span><div class="opts chips" data-ik="${k}">${CH[k].o.map(v=>`<button type="button" data-v="${esc(v)}" aria-pressed="${st.info[k]===v}">${(CH[k].lab&&CH[k].lab[v])||v}</button>`).join("")}</div></div>`;
+const LABS=[["tsh","TSH","mUI/L",v=>v<0.4?[2,"Basse : thyroïde possiblement accélérée"]:v>4?[2,"Élevée : thyroïde possiblement ralentie"]:[0,"Dans les repères"]],
+["b12","Vitamine B12","pmol/L",v=>v<150?[2,"Carence probable"]:v<=220?[1,"Zone grise : à recontrôler"]:[0,"Dans les repères"]],
+["fer","Ferritine","µg/L",v=>v<30?[2,"Réserves de fer basses"]:[0,"Dans les repères"]],
+["hb","Hémoglobine","g/L",v=>v<120?[2,"Anémie"]:[0,"Dans les repères"]],
+["vitd","Vitamine D (25-OH)","nmol/L",v=>v<50?[2,"Insuffisante"]:v<75?[1,"Acceptable, viser 75"]:[0,"Bonne"]]];
+
+const STEPS=["intro","alerts",...SEC.slice(0,5).map(s=>s.id),"F",...SEC.slice(5).map(s=>s.id),"labs","res"];
+let st={step:0,a:{},al:{},cy:{},info:{},lab:{}};
+try{const s=JSON.parse(localStorage.getItem("thermoPilule")||"null");if(s&&s.a)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("thermoPilule",JSON.stringify(st))}catch(e){}};
+const app=document.getElementById("app"),esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const val=k=>typeof st.a[k]==="number"?st.a[k]:0;
+const score=s=>s.q.reduce((n,_,i)=>n+val(s.id+"_"+i),0);
+const nNA=s=>s.q.filter((_,i)=>st.a[s.id+"_"+i]==="na").length;
+const maxOf=s=>(s.q.length-nNA(s))*3;
+const pct=s=>nNA(s)>s.q.length/2?null:Math.round(score(s)/maxOf(s)*100);
+const zone=p=>p===null?3:p<=20?0:p<=40?1:2, ZN=["Équilibre","Léger déséquilibre","Déséquilibre probable","Pas assez de réponses"];
+const hi=r=>r.z===1||r.z===2;
+const therm=(p,lab,sub)=>`<div class="therm"><div class="tube"><i style="height:${p||0}%"></i></div><div class="bulb"${p===null?' style="background:var(--soft)"':""}>${p===null?"—":p+"%"}</div>${lab?`<b>${lab}</b>`:""}${sub?`<em>${sub}</em>`:""}</div>`;
+const anyAlert=()=>ALERTS.some((_,i)=>st.al[i]===1);
+const alertBox=()=>`<div class="alert">Un signe d'alerte est coché : appelez le 911 ou rendez-vous à l'urgence. En cas de doute, Info-Santé 811.</div>`;
+const yn=(k,obj)=>`<div class="opts yn" data-k="${k}" data-o="${obj}">${[["Oui",1],["Non",0]].map(([l,v])=>`<button type="button" data-v="${v}" aria-pressed="${st[obj][k]===v}">${l}</button>`).join("")}</div>`;
+
+function render(keep){
+  const id=STEPS[st.step];
+  document.getElementById("stepTxt").textContent=`Étape ${st.step+1} sur ${STEPS.length}`;
+  document.getElementById("bar").style.width=(st.step/(STEPS.length-1)*100)+"%";
+  document.getElementById("prev").hidden=st.step===0;
+  document.getElementById("next").textContent=id==="res"?"Recommencer":id==="labs"?"Voir mon bilan":id==="intro"?"Commencer":"Suivant";
+  let h="";
+  const kp=PILLS.find(x=>x[0]===st.info.nom);
+  if(kp){const [,d,pg,sc,pdo]=kp;Object.assign(st.info,{dose:d,prog:pg,pdose:pdo});if(!st.info.schemaSet)st.info.schema=sc;save()}
+  if(id==="intro"){
+    h=`<div class="sechead"><div><h2>Ma pilule est-elle en équilibre?</h2><p class="lead">Répondez en pensant aux 4 dernières semaines, après au moins 3 mois avec la même pilule. Ce questionnaire ne remplace pas un avis médical.</p></div>${therm(0)}</div><div class="box"><h3>Avant de commencer : ce que fait la pilule</h3><p style="margin:0">La pilule bloque l'ovulation. Les ovaires se mettent au repos : la progestérone naturelle devient presque nulle et l'estradiol naturel baisse. La pilule ne fait pas que retirer ces hormones : elle les <b>remplace</b> par des hormones de synthèse, l'éthinylestradiol et un progestatif.</p>
+<p style="margin:8px 0 0">Ces hormones naturelles ont leurs propres bienfaits. L'estradiol soutient l'humeur, le désir, la solidité des os, la santé du cœur et l'hydratation de la peau et de la muqueuse vaginale. La progestérone, produite après l'ovulation, a un effet calmant qui aide le sommeil et contrebalance l'effet de l'estradiol sur les seins et l'utérus.</p>
+<details><summary>En savoir plus</summary>
+<p><b>Des hormones semblables, pas identiques.</b> L'éthinylestradiol reprend la plupart des effets de l'estradiol naturel (os, muqueuse vaginale, peau). Les progestatifs, eux, n'ont pas tous les effets de la progestérone naturelle : par exemple, ils ne donnent pas ses dérivés à effet calmant sur le cerveau. Les variations naturelles du cycle disparaissent, et la testostérone libre baisse, ce qui peut diminuer le désir chez certaines femmes.</p>
+<p><b>Des effets qui varient d'une femme à l'autre.</b> La plupart des femmes ne voient pas de changement d'humeur; une minorité vit une humeur dépressive, surtout les adolescentes et au début. Pour d'autres, la pilule améliore un syndrome prémenstruel sévère, l'endométriose ou l'acné, et elle réduit le risque de cancer de l'ovaire et de l'endomètre.</p>
+<p><b>Pourquoi pas une prise de sang?</b> Le test d'estradiol ne détecte pas l'éthinylestradiol, l'hormone qui agit vraiment sous pilule; la progestérone naturelle est presque nulle, comme prévu. Ces résultats sont bas par définition et ne disent rien de l'équilibre. Les symptômes sont le meilleur indicateur.</p>
+<p style="margin-bottom:0"><b>Ce que mesure ce questionnaire.</b> Les sections A à D mesurent l'effet des hormones de synthèse sur votre corps, trop fort ou trop faible pour vous; la section E, l'effet du progestatif sur la peau et la pilosité. Les sections G à J repèrent un trouble de la thyroïde ou une carence qui peut donner des signes semblables.</p></details></div>
+    <div class="field"><label for="pill"><b>Ma pilule</b></label><span class="hint" style="margin:0">Choisir le nom sur la boîte : la composition s'inscrit toute seule. Pilule absente de la liste : choisir « Autre » et répondre aux questions. Les génériques portent parfois d'autres noms.</span>
+    <select id="pill"><option value="">Choisir…</option>${PILLS.map(([n],i)=>`<option value="${i}" ${st.info.nom===n?"selected":""}>${n}</option>`).join("")}<option value="autre" ${st.info.nom==="Autre / je ne sais pas"?"selected":""}>Autre / je ne sais pas</option></select></div>
+    ${known()?`<div class="box"><h3>Ma pilule contient</h3><ul><li>${/^\d+$/.test(st.info.dose)?st.info.dose+" µg d'éthinylestradiol":/Estétrol/.test(st.info.dose)?"14,2 mg d'estétrol":"Éthinylestradiol à dose variable (triphasique)"}</li><li>Progestatif : ${st.info.prog}, ${st.info.pdose}</li></ul><p class="hint" style="margin:6px 0 0">Rempli automatiquement. Vérifiez sur la boîte : un générique peut différer.</p></div>`:["dose","prog"].map(chips).join("")}
+    ${chips("schema")}
+    ${chips("mois")}
+    ${st.info.mois==="Moins de 3 mois"?`<div class="alert" style="border-color:var(--warn);background:var(--blush)">Moins de 3 mois : vous pouvez remplir le questionnaire, mais plusieurs effets peuvent encore disparaître d'eux-mêmes.</div>`:""}
+    ${/Cyprot/.test(st.info.prog||"")?`<p class="hint">La cyprotérone (Diane-35) est très anti-androgénique : la section E devrait rester basse.</p>`:""}
+    <p class="hint">Ces renseignements sont facultatifs; ils apparaîtront dans le résumé à copier. Vos réponses restent dans ce navigateur seulement.</p>`;
+  }else if(id==="alerts"){
+    h=`<div class="sechead"><div><h2>D'abord, les signes d'alerte</h2><p class="lead">Avez-vous l'un de ces signes en ce moment ou récemment?</p></div></div>
+    ${ALERTS.map((t,i)=>`<div class="q"><p>${t}</p>${yn(i,"al")}</div>`).join("")}${anyAlert()?alertBox():""}`;
+  }else if(id==="F"){
+    h=`<div class="sechead"><div><h2>Saignements et cycle</h2><p class="lead">Ces questions ne sont pas cotées : un « oui » demande une vérification précise.</p></div></div>
+    ${CYCLE.map(([t],i)=>`<div class="q"><p>${t}</p>${yn(i,"cy")}</div>`).join("")}`;
+  }else if(id==="labs"){
+    h=`<div class="sechead"><div><h2>Mes analyses sanguines</h2><p class="lead">Facultatif. Entrez vos résultats si vous en avez. Les repères sont approximatifs : les valeurs du laboratoire font foi.</p></div></div>
+    ${LABS.map(([k,l,u])=>`<div class="q lab"><label for="l_${k}"><b>${l}</b><br><span class="hint">${u}</span></label><input id="l_${k}" data-lab="${k}" inputmode="decimal" value="${esc(st.lab[k]??"")}"><div class="flag" id="f_${k}"></div></div>`).join("")}`;
+  }else if(id==="res"){h=results()}
+  else{
+    const s=SEC.find(x=>x.id===id),p=pct(s);
+    h=`<div class="sechead"><div><h2>${s.t}</h2><p class="lead">${s.d}</p></div><div id="th">${therm(p,"",ZN[zone(p)])}</div></div>
+    ${s.q.map((t,i)=>`<div class="q"><p>${t}</p><div class="opts" data-q="${s.id+"_"+i}">${S.map(([l,v])=>`<button type="button" data-v="${v}" class="${v==="na"?"na":""}" aria-pressed="${(st.a[s.id+"_"+i]??-1)===v}">${v==="na"?l:v+"<span>"+l+"</span>"}</button>`).join("")}</div></div>`).join("")}`;
+  }
+  app.innerHTML=h;
+  if(id==="labs")LABS.forEach(([k])=>flag(k));
+  if(!keep)window.scrollTo({top:0});
+}
+function flag(k){
+  const L=LABS.find(x=>x[0]===k),v=parseFloat(String(st.lab[k]??"").replace(",",".")),el=document.getElementById("f_"+k);
+  if(!el)return;
+  if(isNaN(v)){el.textContent="";return}
+  const [z,t]=L[3](v);el.innerHTML=`<span class="tag t${z}">${esc(t)}</span>`;
+}
+function results(){
+  const rows=SEC.map(s=>{const p=pct(s);return{s,p,z:zone(p)}});
+  const high=rows.filter(hi).sort((a,b)=>b.p-a.p);
+  const few=rows.filter(r=>r.z===3);
+  const cy=CYCLE.filter((_,i)=>st.cy[i]===1);
+  const labs=LABS.map(([k,l,u,f])=>{const v=parseFloat(String(st.lab[k]??"").replace(",","."));return isNaN(v)?null:{l,v,u,r:f(v)}}).filter(Boolean);
+  const hor=["A","B","C","D","E"].map(i=>rows.find(r=>r.s.id===i));
+  const carence=rows.filter(r=>/^(G1|G2|H|I|J)$/.test(r.s.id)&&hi(r));
+  let verdict=anyAlert()?"Un signe d'alerte demande une consultation urgente."
+    :high.length===0?"Tout est sous 20 % : votre pilule semble en équilibre."
+    :`À surveiller : ${high.map(r=>r.s.t.toLowerCase()).join(", ")}.`;
+  return `<div class="res"><h2>Mon bilan</h2><p class="lead">${esc(verdict)}</p>${anyAlert()?alertBox():""}
+  <div class="wall">${rows.map(r=>therm(r.p,r.s.id,r.s.t)).join("")}</div>
+  <div class="legend"><span><i style="background:var(--ok)"></i>0 à 20 % : équilibre</span><span><i style="background:var(--warn)"></i>21 à 40 % : suivre 2 ou 3 plaquettes</span><span><i style="background:var(--hg)"></i>plus de 40 % : en discuter</span></div>
+  ${high.length?`<div class="box"><h3>Ce que montrent vos résultats</h3><ul>${high.map(r=>`<li><b>${r.s.t}</b><span class="tag t${r.z}">${r.p} %</span>${/^(G1|G2|H|I|J)$/.test(r.s.id)?"<br>"+r.s.p:""}</li>`).join("")}</ul>
+  ${carence.length&&hor.some(hi)?`<p class="hint">Fatigue et humeur basse peuvent venir d'une carence plutôt que de la pilule : faire les analyses d'abord.</p>`:""}
+  ${(hi(hor[0])&&hi(hor[2]))||(hi(hor[1])&&hi(hor[3]))?`<p class="hint">A + C ou B + D ensemble : c'est le dosage global qui est en cause, pas le ratio. Revoir la pilule au complet.</p>`:""}</div>`:""}
+  ${pistesBox(rows)}
+  ${few.length?`<div class="box"><h3>Pas assez de réponses</h3><p class="hint" style="margin:0">Plus de la moitié des questions sont « Ne s'applique pas » pour : ${few.map(r=>r.s.t).join(", ")}. Aucun pourcentage fiable.</p></div>`:""}
+  ${cy.length?`<div class="box"><h3>Saignements et cycle à vérifier</h3><ul>${cy.map(([t,r])=>`<li><b>${t}</b><br>${r}</li>`).join("")}</ul></div>`:""}
+  ${labs.length?`<div class="box"><h3>Analyses</h3><ul>${labs.map(x=>`<li>${x.l} : ${x.v} ${x.u}<span class="tag t${x.r[0]}">${esc(x.r[1])}</span></li>`).join("")}</ul></div>`:""}
+  <button class="btn" id="copy" type="button">Copier le résumé</button> <span id="copied" class="hint"></span>
+  <p class="note">Ne jamais arrêter ou changer de pilule sans avis : le risque de grossesse augmente. Refaire le questionnaire 3 mois après tout changement. Les seuils de 20 % et 40 % sont des repères pratiques, pas des valeurs validées.</p></div>`;
+}
+
+function pistesBox(rows){
+  const R=id=>rows.find(r=>r.s.id===id), H=id=>hi(R(id));
+  const dose=parseFloat(st.info.dose), prog=st.info.prog||"", P=[];
+  const ci=st.al[2]===1||st.cy[5]===1||(st.a["A_9"]||0)>=2;
+  if(ci)P.push(["Une méthode sans éthinylestradiol serait plus sûre","Migraine avec aura, tabac à 35 ans ou plus, ou tension artérielle élevée : l'éthinylestradiol augmente alors le risque de caillot ou d'AVC. Options sans éthinylestradiol : pilule progestative seule (Slynd, Micronor), stérilet hormonal (Mirena, Kyleena, Jaydess), implant (Nexplanon) ou stérilet au cuivre. Les autres pilules combinées ne sont donc pas proposées ici."]);
+  if(!ci){
+  if(H("A"))P.push(["Effet de l'éthinylestradiol trop fort",dose<=20?"Votre pilule est déjà faiblement dosée. Pistes : Lolo (10 µg), ou une méthode sans éthinylestradiol comme la pilule progestative seule ou un stérilet.":"Une pilule moins dosée en éthinylestradiol : 20 µg (Alesse, Mercilon, Yaz, Minestrin 1/20) ou 10 µg (Lolo)."]);
+  if(H("B"))P.push(["Effet de l'éthinylestradiol trop faible",(dose<=20?"Une pilule à 30 µg : Min-Ovral, Marvelon ou Yasmin, selon le progestatif qui vous convient. ":"")+"Si les maux de tête ou les saignements surviennent pendant la pause : un schéma 24/4 (Yaz) ou une prise en continu, qui évite la chute d'hormones."]);
+  if(H("C"))P.push(["Effet progestatif trop fort",(/Drospir/.test(prog)?"Essayer un autre progestatif, comme le norgestimate (Cyclen) ou le désogestrel (Marvelon). ":"Un progestatif souvent mieux toléré pour l'humeur et le gonflement : la drospirénone (Yasmin, Yaz). ")+"Si l'humeur ou le désir restent touchés après un changement : une méthode sans hormones (stérilet au cuivre) ou un stérilet hormonal faiblement dosé (Kyleena, Jaydess), qui laisse souvent l'ovulation se faire."]);
+  if(H("D"))P.push(["Effet progestatif trop faible","Un progestatif plus puissant pour stabiliser la muqueuse : lévonorgestrel (Min-Ovral) ou désogestrel (Marvelon). Pour des règles abondantes : le stérilet hormonal Mirena les réduit beaucoup, et la prise en continu les supprime souvent."]);
+  if(H("E"))P.push(["Effets androgéniques",(/Lévonorg|Noréth/.test(prog)?"Votre progestatif est parmi les plus androgéniques. ":"")+"Un progestatif anti-androgénique : drospirénone (Yasmin, Yaz), norgestimate (Cyclen, Tri-Cyclen) ou désogestrel (Marvelon). Diane-35 traite l'acné sévère, mais son risque de caillot est plus élevé."]);
+  }
+  const hormo=["A","B","C","D","E"].filter(H).length;
+  if(hormo>=3)P.push(["Plusieurs sections élevées","Si deux ou trois pilules différentes n'ont pas réglé la situation, une méthode sans hormones mérite d'être discutée : stérilet au cuivre (efficacité de plus de 99 %), ou condom et méthode symptothermique avec formation (moins efficaces)."]);
+  if(!P.length)return `<div class="box"><h3>Pistes de contraception</h3><p style="margin:0">Aucune section hormonale n'est élevée : votre pilule semble bien vous convenir.</p></div>`;
+  return `<div class="box"><h3>Pistes de contraception à discuter avec votre médecin</h3><ul>${P.map(([t,x])=>`<li><b>${t}</b><br>${x}</li>`).join("")}</ul><p class="hint" style="margin:8px 0 0">Ce sont des pistes pour préparer le rendez-vous, pas une prescription. Le choix final dépend de votre santé, de vos antécédents et de ce que vous cherchez. Ne changez jamais de pilule sans avis.</p></div>`;
+}
+function summary(){
+  const L=["Outil d’évaluation des contraceptifs oraux — "+new Date().toLocaleDateString("fr-CA")];
+  INFO.forEach(([k,l])=>st.info[k]&&L.push(l+" : "+st.info[k]));
+  if(anyAlert())L.push("SIGNE D'ALERTE : "+ALERTS.filter((_,i)=>st.al[i]===1).join("; "));
+  SEC.forEach(s=>{const p=pct(s);L.push(p===null?`${s.id} ${s.t} : pas assez de réponses`:`${s.id} ${s.t} : ${score(s)}/${maxOf(s)} (${p} %) — ${ZN[zone(p)]}`)});
+  CYCLE.forEach(([t],i)=>st.cy[i]===1&&L.push("Oui : "+t));
+  LABS.forEach(([k,l,u])=>st.lab[k]&&L.push(`${l} : ${st.lab[k]} ${u}`));
+  return L.join("\n");
+}
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="copy"){navigator.clipboard.writeText(summary()).then(()=>document.getElementById("copied").textContent="Copié.",()=>document.getElementById("copied").textContent="Copie refusée par le navigateur.");return}
+  const g=b.parentElement,v=b.dataset.v==="na"?"na":+b.dataset.v;
+  if(g.dataset.q){st.a[g.dataset.q]=v;
+    const s=SEC.find(x=>x.id===g.dataset.q.split("_")[0]);
+    if(s){const p=pct(s);document.getElementById("th").innerHTML=therm(p,"",ZN[zone(p)])}}
+  else if(g.dataset.ik){st.info[g.dataset.ik]=b.dataset.v;if(g.dataset.ik==="schema")st.info.schemaSet=true;save();const y=window.scrollY;render(true);window.scrollTo({top:y});return}
+  else if(g.dataset.o){st[g.dataset.o][g.dataset.k]=v;if(g.dataset.o==="al"){save();const y=window.scrollY;render(true);window.scrollTo({top:y});return}}
+  else return;
+  g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();
+});
+app.addEventListener("change",e=>{
+  if(e.target.id!=="pill")return;const v=e.target.value;
+  if(v==="autre"){st.info.nom="Autre / je ne sais pas";delete st.info.pdose}
+  else if(v===""){delete st.info.nom}
+  else{const [n,d,pg,sc,pdo]=PILLS[+v];Object.assign(st.info,{nom:n,dose:d,prog:pg,schema:sc,pdose:pdo,schemaSet:false})}
+  save();const y=window.scrollY;render(true);window.scrollTo({top:y});
+});
+app.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.info){st.info[t.dataset.info]=t.value;save()}
+  if(t.dataset.lab){st.lab[t.dataset.lab]=t.value;save();flag(t.dataset.lab)}
+});
+document.getElementById("prev").onclick=()=>{if(st.step>0){st.step--;save();render()}};
+document.getElementById("next").onclick=()=>{
+  if(STEPS[st.step]==="res"){
+    const d=document.createElement("div");d.className="dlg";
+    d.innerHTML=`<div role="dialog" aria-modal="true"><b>Effacer toutes les réponses?</b><div class="row"><button class="btn" id="no">Annuler</button><button class="btn main" id="yes">Effacer</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector("#no").onclick=()=>d.remove();
+    d.querySelector("#yes").onclick=()=>{st={step:0,a:{},al:{},cy:{},info:{},lab:{}};save();d.remove();render()};
+    return;
+  }
+  st.step++;save();render();
+};
+render();
+}
+</script>
+</body>
+</html>
