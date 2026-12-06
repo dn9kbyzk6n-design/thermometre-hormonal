@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermomètre hormonal</title>
+<meta name="description" content="Un questionnaire pour repérer si vos symptômes penchent vers trop ou pas assez d'œstrogène, de progestérone, de testostérone, et vers une thyroïde lente ou rapide.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thermomètre hormonal">
+<meta property="og:description" content="Un questionnaire pour repérer si vos symptômes penchent vers trop ou pas assez d'œstrogène, de progestérone, de testostérone, et vers une thyroïde lente ou rapide.">
+<meta property="og:url" content="https://dn9kbyzk6n-design.github.io/thermometre-hormonal/">
+<meta property="og:image" content="https://dn9kbyzk6n-design.github.io/thermometre-hormonal/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_CA">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: doux, clair, rassurant, jamais alarmiste
+   IDEA: un carnet de suivi qu'on remplit avant un rendez-vous
+   PICTURE: le questionnaire lui-même, avec deux courbes hormonales en tête
+   COLOUR and TYPE: rose profond dominant, lilas en soutien, vert pour « répondu »; Lexend + Source Sans 3
+   LAYOUT: une colonne calme, barre de progression collante */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f6,#1a1316);--ink:light-dark(#2b2026,#f3eaee);--mute:light-dark(#6e5c64,#b9a6ae);
+--rose:light-dark(#a8345a,#e88aa6);--rosebg:light-dark(#f6e4ea,#3a2129);--lilac:light-dark(#6b5aa8,#b3a6ea);
+--card:light-dark(#ffffff,#231a1e);--line:light-dark(#e7dade,#3b2d34);
+--ok:light-dark(#e4f2e9,#1b3124);--okline:light-dark(#2f8a55,#6fcf97);--okink:light-dark(#1f6b40,#8fe0b0);
+--bad:light-dark(#b42318,#ff8a80);--warnbg:light-dark(#fff4e0,#3a2a12);--warnink:light-dark(#7a4a00,#ffd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,7vw,48px)}h2{font-size:24px;margin:2.5rem 0 .5rem}h3{font-size:18px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--rosebg);padding:clamp(28px,5vw,56px) 0 0}
+header p{max-width:60ch;color:var(--ink)}
+.waves{display:block;width:100%;height:90px;margin-top:12px}
+.priv{font-size:15px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.sticky .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.track div{height:100%;background:var(--rose);width:0;transition:width .25s}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.main{background:var(--rose);color:#fff;border-color:var(--rose);font-weight:600;width:100%;font-size:17px}
+:root .main{color:light-dark(#fff,#1a1316)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.hint{font-weight:400;color:var(--mute);font-size:15px}
+input[type=number],select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.choices{display:grid;gap:8px}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:400;margin:0;cursor:pointer}
+.choice input{width:20px;height:20px;margin-top:3px;accent-color:var(--rose);flex:none}
+.choice:has(input:checked){border-color:var(--rose);background:var(--rosebg)}
+.sub{border-left:3px solid var(--rose);padding-left:14px;margin:8px 0 4px 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2rem 0 .25rem}
+.sec span{font-size:14px;color:var(--mute)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;scroll-margin-top:90px}
+.q.done{background:var(--ok);border-color:var(--okline)}
+.q.miss{border:2px solid var(--bad)}
+.q .top{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.q .tick{color:var(--okink);font-weight:600;visibility:hidden}
+.q.done .tick{visibility:visible}
+.q p{margin:4px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.opts button{font-size:14px;padding:6px 2px}
+.q p.one{font-size:13px;color:var(--mute);margin:-6px 0 10px}
+.opts .na{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.gauge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.gh{display:flex;justify-content:space-between;gap:4px 12px;align-items:baseline;flex-wrap:wrap}
+.gh b{font-family:Lexend,sans-serif;font-size:16px;color:var(--rose)}
+.brow{display:grid;grid-template-columns:5.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;margin:10px 0;font-size:15px}
+.brow b{text-align:right;white-space:nowrap}
+.btrack{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.ov{display:grid;gap:0;margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ov div{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.ov div:first-child{border-top:0}
+.ov b{font-family:Lexend,sans-serif;text-align:right}
+.cLo{color:light-dark(#1f6fc4,#7db5f0)}.cHi{color:light-dark(#c2481f,#f39a74)}
+.sw{position:relative;margin:20px 0 6px}
+.scale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:18px;border-radius:9px;overflow:hidden;background:var(--line)}
+.half{display:flex;height:100%}.half.l{justify-content:flex-end}
+.fl{height:100%;background:light-dark(#3a86d8,#6aa8ec)}.fr{height:100%;background:light-dark(#e0643a,#f08a63)}
+.mid{position:absolute;left:50%;top:-5px;width:2px;height:28px;margin-left:-1px;background:var(--ink)}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute)}
+.ends b{color:var(--ink)}
+.opts button.on{background:var(--rose);border-color:var(--rose);color:light-dark(#fff,#1a1316);font-weight:600}
+.err{color:var(--bad);font-size:15px;min-height:1em}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.tile{background:var(--rosebg);border-radius:12px;padding:14px}
+.tile small{color:var(--mute);font-size:14px}.tile b{display:block;font-family:Lexend,sans-serif;font-size:18px;line-height:1.25;margin-top:4px}
+.meter{margin:10px 0}.meter .lab{display:flex;justify-content:space-between;font-size:16px}
+.meter .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0}
+.meter .bar div{height:100%}
+.meter .why{font-size:14px;color:var(--mute);margin:0}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:16px}
+.alert{background:var(--warnbg);color:var(--warnink);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:16px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+textarea{width:100%;min-height:160px;font:14px/1.5 "Source Sans 3",sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+footer{border-top:1px solid var(--line);margin-top:3rem;padding:24px 0 48px;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.two,.actions{grid-template-columns:minmax(0,1fr)}.opts button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.track div{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>Thermomètre hormonal</h1>
+<p>Un questionnaire pour repérer si vos symptômes penchent vers trop ou pas assez d'œstrogène, de progestérone ou de testostérone, et s'ils rappellent une thyroïde trop lente ou trop rapide. Il sert à mieux comprendre votre corps et à préparer une discussion avec votre médecin.</p>
+<p style="border-left:3px solid var(--rose);padding:2px 0 2px 14px;margin:18px 0;font-size:16px"><b>Un petit mot avant de commencer.</b> J'ai d'abord créé ce questionnaire pour moi, pour m'aider à mieux comprendre mes propres symptômes. Je l'ai trouvé pratique, alors j'ai eu envie de le partager. Je ne suis pas une professionnelle de la santé : c'est un outil d'auto-observation, offert tel quel, sans garantie. Il ne pose aucun diagnostic et ne remplace pas l'avis de votre médecin.</p>
+<p class="priv"><span aria-hidden="true">🔒</span><span>Rien n'est enregistré ni envoyé. Vos réponses restent sur votre appareil et disparaissent quand vous fermez la page.</span></p>
+</div>
+<svg class="waves" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 55 C150 10 300 10 450 50 S750 90 900 45 S1100 10 1200 40 V90 H0Z" fill="var(--rose)" opacity=".18"/>
+<path d="M0 60 C200 85 350 30 520 40 S820 80 980 55 S1150 30 1200 50" fill="none" stroke="var(--rose)" stroke-width="3"/>
+<path d="M0 40 C180 20 330 75 520 65 S820 20 980 40 S1140 70 1200 60" fill="none" stroke="var(--lilac)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+</svg>
+</header>
+
+<div class="sticky"><div class="wrap">
+<div class="row"><b id="prog">0 symptômes</b><button id="next" type="button">Prochaine question sans réponse</button></div>
+<div class="track"><div id="pbar"></div></div>
+</div></div>
+
+<main class="wrap">
+<h2>1. Votre profil</h2>
+<p class="hint">Ces informations servent seulement à adapter l'explication des résultats.</p>
+<div class="card" id="profil">
+<label for="age">Votre âge</label>
+<input type="number" id="age" min="18" max="100" inputmode="numeric" placeholder="52">
+
+<label>Où en êtes-vous? <span class="hint">(obligatoire)</span></label>
+<div class="choices" id="etape">
+<label class="choice"><input type="radio" name="etape" value="cycles"><span><b>Cycles réguliers</b><br><span class="hint">Règles à peu près chaque mois</span></span></label>
+<label class="choice"><input type="radio" name="etape" value="peri"><span><b>Périménopause</b><br><span class="hint">Cycles irréguliers, plus courts ou plus longs, premiers symptômes</span></span></label>
+<label class="choice"><input type="radio" name="etape" value="meno"><span><b>Ménopause</b><br><span class="hint">12 mois ou plus sans règles, ou ovaires retirés</span></span></label>
+<label class="choice"><input type="radio" name="etape" value="nsp"><span><b>Je ne sais pas</b><br><span class="hint">Par exemple avec un stérilet hormonal qui supprime les règles</span></span></label>
+</div>
+<div id="cycleBox" class="sub" hidden>
+<label for="jour">Jour du cycle aujourd'hui <span class="hint">(jour 1 = premier jour des règles; facultatif)</span></label>
+<input type="number" id="jour" min="1" max="60" inputmode="numeric" placeholder="18">
+</div>
+<p class="err" id="errEtape"></p>
+
+<label>Prenez-vous des hormones? <span class="hint">(cochez tout ce qui s'applique)</span></label>
+<div class="choices">
+<label class="choice"><input type="checkbox" id="tE"><span>Œstrogène (THS)</span></label>
+<div id="boxE" class="sub" hidden>
+<p class="hint" style="margin:8px 0 0">Cochez toutes les formes que vous utilisez.</p>
+<div class="choices" style="margin-top:8px">
+<label class="choice"><input type="checkbox" class="eF" value="gel" data-l="gel"><span>Gel</span></label>
+<div class="sub" id="eD_gel" hidden><label for="eDose_gel">Dose <span class="hint">(pompes par jour)</span></label><input type="text" id="eDose_gel" maxlength="30" placeholder="2"></div>
+<label class="choice"><input type="checkbox" class="eF" value="timbre" data-l="timbre"><span>Timbre</span></label>
+<div class="sub" id="eD_timbre" hidden><label for="eDose_timbre">Dose <span class="hint">(µg (ex. 50))</span></label><input type="text" id="eDose_timbre" maxlength="30" placeholder="50"></div>
+<label class="choice"><input type="checkbox" class="eF" value="comprime" data-l="comprimé"><span>Comprimé</span></label>
+<div class="sub" id="eD_comprime" hidden><label for="eDose_comprime">Dose <span class="hint">(mg par jour)</span></label><input type="text" id="eDose_comprime" maxlength="30" placeholder="1"></div>
+<label class="choice"><input type="checkbox" class="eF" value="vaginal" data-l="vaginal"><span>Vaginal (crème, ovule, anneau)</span></label>
+<div class="sub" id="eD_vaginal" hidden><label for="eDose_vaginal">Dose <span class="hint">(dose)</span></label><input type="text" id="eDose_vaginal" maxlength="30" placeholder=""></div>
+</div>
+</div>
+<label class="choice"><input type="checkbox" id="tP"><span>Progestérone (micronisée, identique à celle du corps)</span></label>
+<div id="boxP" class="sub" hidden>
+<label for="pForme">Voie</label>
+<select id="pForme"><option value="micro">Par la bouche (ex. Prometrium)</option><option value="microVag">Par voie vaginale</option><option value="microAutre">Crème ou autre voie</option></select>
+<div class="two" id="pDoseRow">
+<div><label for="pDose">Dose par jour (mg)</label><input type="number" id="pDose" min="0" step="25" inputmode="numeric" placeholder="100"></div>
+<div><label for="pSchema">Prise</label><select id="pSchema"><option value="continu">Tous les jours</option><option value="cyclique">Certains jours du mois</option></select></div>
+</div>
+</div>
+<label class="choice"><input type="checkbox" id="tG"><span>Progestatif (molécule synthétique, différente de la progestérone)</span></label>
+<div id="boxG" class="sub" hidden>
+<label for="gForme">Forme</label>
+<select id="gForme"><option value="comprime">Comprimé (ex. médroxyprogestérone, noréthindrone)</option><option value="sterilet">Stérilet hormonal (ex. Mirena, Kyleena)</option><option value="autre">Autre</option></select>
+<label for="gNom">Nom et dose <span class="hint">(facultatif)</span></label>
+<input type="text" id="gNom" maxlength="40" placeholder="Provera 2,5 mg">
+</div>
+</div>
+<label class="choice"><input type="checkbox" id="tT"><span>Testostérone</span></label>
+<div id="boxT" class="sub" hidden>
+<div class="two">
+<div><label for="tForme">Forme</label><select id="tForme"><option>Gel (ex. Androgel)</option><option>Crème magistrale</option><option>Autre</option></select></div>
+<div><label for="tDose">Dose <span class="hint">(ex. 1/4 de pompe)</span></label><input type="text" id="tDose" maxlength="40" placeholder="1/4 de pompe"></div>
+</div>
+</div>
+<label class="choice"><input type="checkbox" id="tD"><span>DHEA</span></label>
+<div id="boxD" class="sub" hidden>
+<div class="two">
+<div><label for="dForme">Forme</label><select id="dForme"><option value="oral">Capsule ou comprimé</option><option value="creme">Crème sur la peau</option><option value="vaginal">Ovule vaginal (ex. Intrarosa)</option></select></div>
+<div><label for="dDose">Dose par jour (mg)</label><input type="number" id="dDose" min="0" step="1" inputmode="decimal" placeholder="10"></div>
+</div>
+</div>
+<label class="choice"><input type="checkbox" id="tC"><span>Contraception hormonale (pilule, timbre, anneau)</span></label>
+</div>
+
+<label>Votre thyroïde <span class="hint">(cochez tout ce qui s'applique)</span></label>
+<div class="choices">
+<label class="choice"><input type="checkbox" id="thHypo"><span>Hypothyroïdie, Hashimoto ou TSH élevée</span></label>
+<label class="choice"><input type="checkbox" id="thHyper"><span>Hyperthyroïdie, Graves ou TSH basse</span></label>
+<label class="choice"><input type="checkbox" id="thMed"><span>Je prends un médicament pour la thyroïde (ex. Synthroid, Eltroxin, Cytomel, thyroïde desséchée)</span></label>
+</div>
+
+<label>Autres facteurs <span class="hint">(facultatif)</span></label>
+<div class="choices">
+<label class="choice"><input type="checkbox" id="fMed"><span>Antidépresseur ou anxiolytique</span></label>
+</div>
+</div>
+
+<h2>2. Vos symptômes</h2>
+<p class="hint">Pensez aux 2 ou 3 dernières semaines. Touchez ce qui décrit le mieux la fréquence ou l'intensité du symptôme. Quand une question nomme plusieurs signes, il suffit d'en avoir un seul : répondez selon celui qui est le plus présent. Choisissez « Ne s'applique pas » quand la question ne vous concerne pas, par exemple les règles après la ménopause. La réponse choisie se colore et la question devient verte.</p>
+<div id="list"></div>
+
+<h2>3. Le moment de vos symptômes</h2>
+<p class="hint">Ces questions aident à distinguer un excès d'un manque. Elles s'affichent selon votre profil et sont facultatives. Touchez de nouveau un choix pour l'enlever.</p>
+<div class="card" id="tmE" hidden><h3>Œstrogène</h3><label>Vos symptômes sont-ils pires à un moment précis?</label><div class="choices"><label class="choice"><input type="radio" name="eWhen" value="hi"><span>Dans les heures qui suivent l'application</span></label><label class="choice"><input type="radio" name="eWhen" value="lo"><span>Juste avant la dose suivante, ou en fin de timbre</span></label><label class="choice"><input type="radio" name="eWhen" value="0"><span>Pas de lien ou je ne sais pas</span></label></div><label>Votre dose a-t-elle changé dans les 3 derniers mois?</label><div class="choices"><label class="choice"><input type="radio" name="eChg" value="up"><span>Augmentée ou commencée</span></label><label class="choice"><input type="radio" name="eChg" value="down"><span>Diminuée ou arrêtée</span></label><label class="choice"><input type="radio" name="eChg" value="0"><span>Aucun changement</span></label></div><div class="feelBox" data-chg="eChg" hidden><label>Depuis ce changement, vos symptômes sont :</label><div class="choices"><label class="choice"><input type="radio" name="eFeel" value="pire"><span>Pires</span></label><label class="choice"><input type="radio" name="eFeel" value="mieux"><span>Meilleurs</span></label><label class="choice"><input type="radio" name="eFeel" value="0"><span>Pareils ou je ne sais pas</span></label></div></div></div>
+<div class="card" id="tmP" hidden><h3>Progestérone ou progestatif</h3><label>Vos symptômes sont-ils pires à un moment précis?</label><div class="choices"><label class="choice"><input type="radio" name="pWhen" value="hi"><span>Le soir après la prise ou le lendemain matin</span></label><label class="choice"><input type="radio" name="pWhen" value="lo"><span>En fin de journée, avant la prise suivante</span></label><label class="choice"><input type="radio" name="pWhen" value="0"><span>Pas de lien ou je ne sais pas</span></label></div><label>Votre dose a-t-elle changé dans les 3 derniers mois?</label><div class="choices"><label class="choice"><input type="radio" name="pChg" value="up"><span>Augmentée ou commencée</span></label><label class="choice"><input type="radio" name="pChg" value="down"><span>Diminuée ou arrêtée</span></label><label class="choice"><input type="radio" name="pChg" value="0"><span>Aucun changement</span></label></div><div class="feelBox" data-chg="pChg" hidden><label>Depuis ce changement, vos symptômes sont :</label><div class="choices"><label class="choice"><input type="radio" name="pFeel" value="pire"><span>Pires</span></label><label class="choice"><input type="radio" name="pFeel" value="mieux"><span>Meilleurs</span></label><label class="choice"><input type="radio" name="pFeel" value="0"><span>Pareils ou je ne sais pas</span></label></div></div></div>
+<div class="card" id="tmA" hidden><h3>Testostérone ou DHEA</h3><label>Vos symptômes sont-ils pires à un moment précis?</label><div class="choices"><label class="choice"><input type="radio" name="aWhen" value="hi"><span>Dans les heures qui suivent la prise</span></label><label class="choice"><input type="radio" name="aWhen" value="lo"><span>En fin de journée ou avant la prise suivante</span></label><label class="choice"><input type="radio" name="aWhen" value="0"><span>Pas de lien ou je ne sais pas</span></label></div><label>Votre dose a-t-elle changé dans les 3 derniers mois?</label><div class="choices"><label class="choice"><input type="radio" name="aChg" value="up"><span>Augmentée ou commencée</span></label><label class="choice"><input type="radio" name="aChg" value="down"><span>Diminuée ou arrêtée</span></label><label class="choice"><input type="radio" name="aChg" value="0"><span>Aucun changement</span></label></div><div class="feelBox" data-chg="aChg" hidden><label>Depuis ce changement, vos symptômes sont :</label><div class="choices"><label class="choice"><input type="radio" name="aFeel" value="pire"><span>Pires</span></label><label class="choice"><input type="radio" name="aFeel" value="mieux"><span>Meilleurs</span></label><label class="choice"><input type="radio" name="aFeel" value="0"><span>Pareils ou je ne sais pas</span></label></div></div></div>
+<div class="card" id="tmC" hidden><h3>Votre cycle</h3><label>Vos symptômes sont surtout présents :</label><div class="choices"><label class="choice"><input type="radio" name="cWhen" value="pl"><span>La semaine avant les règles</span></label><label class="choice"><input type="radio" name="cWhen" value="eh"><span>Autour de l'ovulation, au milieu du cycle</span></label><label class="choice"><input type="radio" name="cWhen" value="el"><span>Pendant ou juste après les règles</span></label><label class="choice"><input type="radio" name="cWhen" value="0"><span>Tout le mois, ou pas de lien</span></label></div></div>
+<p class="hint" id="tmNone">Aucune question sur le moment ne s'applique à votre profil pour l'instant. Si vous prenez des hormones ou avez encore des cycles, indiquez-le dans votre profil.</p>
+<p class="err" id="err"></p>
+<button class="main" id="go" type="button">Voir mes résultats</button>
+
+<section id="res" aria-live="polite"></section>
+
+<footer>
+<p><b>Important.</b> Ce questionnaire est un outil éducatif. Il regroupe des symptômes souvent associés à l'œstrogène, à la progestérone, aux androgènes (testostérone, DHEA) et à la thyroïde, mais il n'a pas été validé scientifiquement et ne mesure pas vos hormones. Beaucoup de symptômes ont d'autres causes : thyroïde, fer, vitamine B12, sommeil, médicaments. Il ne remplace pas l'avis d'un médecin, d'une infirmière praticienne ou d'une pharmacienne. Ne modifiez jamais un traitement hormonal sans en parler à la personne qui vous le prescrit.</p>
+<p><b>Consultez rapidement</b> pour tout saignement inattendu après la ménopause. <b>Appelez le 911 ou allez à l'urgence</b> en cas de douleur à la poitrine, d'essoufflement soudain, de mollet enflé et douloureux d'un seul côté, de mal de tête soudain et violent, ou de trouble soudain de la vue ou de la parole.</p>
+</footer>
+</main>
+
+<script>
+{
+const S=[
+["Sommeil et énergie",[
+["Somnolence ou effet « gueule de bois » au réveil",{ph:4}],
+["Sensation d'être ralentie ou « droguée » après la prise de progestérone",{ph:4}],
+["Envie de dormir pendant la journée, somnolence l'après-midi",{ph:2,th:1}],
+["Rêves très intenses, bizarres ou cauchemars",{ph:2}],
+["Réveils nocturnes avec difficulté à vous rendormir",{el:2,pl:1}],
+["Difficulté à vous endormir",{pl:2,tx:1}],
+["Sommeil léger, non réparateur",{pl:2,el:1}],
+["Ronflements ou pauses respiratoires la nuit (apnée du sommeil)",{pl:1,el:1}],
+["Sensation d'avoir chaud au coucher",{ph:1,tx:1}],
+["Fatigue, baisse d'énergie pendant la journée",{ph:2,el:1,eh:1,pl:1,th:1,al:1}]]],
+["Humeur et cerveau",[
+["Humeur basse, tristesse, perte de joie de vivre",{ph:2,el:2,pl:1,th:1,al:1}],
+["Irritabilité, impatience",{eh:2,ph:1,pl:1,el:1,ah:1}],
+["Anxiété, nervosité, fébrilité",{eh:2,pl:2,el:1,tx:2}],
+["Agitation intérieure, difficulté à vous calmer",{pl:2,tx:1}],
+["Sautes d'humeur",{pl:2,eh:1}],
+["Crises de panique ou angoisse soudaine",{el:2,eh:1,pl:1}],
+["Colères soudaines, agressivité",{eh:2,ah:2}],
+["Sentiment d'insécurité, manque d'assurance inhabituel",{al:2}],
+["Brouillard mental, oublis, difficulté à vous concentrer",{el:3,eh:1,ph:2,th:2}],
+["Larmes faciles, hypersensibilité",{eh:1,ph:1,el:2}],
+["SPM intense, ou impression d'un SPM qui ne finit pas",{pl:3,ph:1,eh:1}]]],
+["Chaleur, frissons et cœur",[
+["Bouffées de chaleur",{el:4,eh:1}],
+["Sueurs nocturnes",{el:4,tx:1}],
+["Sensation de « choc » ou de vague juste avant une chaleur",{el:2}],
+["Frissons sans raison",{el:1}],
+["Palpitations (cœur qui bat fort, vite ou de façon irrégulière)",{el:1,eh:2,pl:1,tx:2}],
+["Cœur rapide même au repos",{tx:4}]]],
+["Seins et sphère intime",[
+["Seins tendus, sensibles, gonflés, plus gros, ou mamelons sensibles",{eh:4,ph:1,pl:1}],
+["Seins douloureux en profondeur",{ph:2}],
+["Seins moins fermes, qui « dégonflent »",{el:2}],
+["Sécheresse vaginale ou douleur aux rapports",{el:4}],
+["Démangeaisons ou brûlures vulvaires",{el:2}],
+["Saignements ou pertes brunâtres inattendus (en dehors des règles, ou après la ménopause)",{eh:2,ph:1,pl:1}],
+["Règles plus abondantes ou avec caillots",{pl:3,eh:1}],
+["Pertes vaginales plus abondantes",{eh:2}],
+["Crampes ou lourdeur dans le bas-ventre, comme des crampes menstruelles",{eh:1,ph:1,pl:1}],
+["Libido basse",{ph:2,el:1,al:3}],
+["Libido nettement plus forte qu'avant, presque envahissante",{ah:2}],
+["Clitoris plus sensible ou plus gros qu'avant",{ah:2}]]],
+["Vessie",[
+["Envies fréquentes d'uriner, le jour ou la nuit, ou infections urinaires",{el:2}],
+["Douleur ou inconfort à la vessie",{el:2}],
+["Petites fuites urinaires (toux, rire, effort)",{el:2}]]],
+
+["Digestion",[
+["Ballonnements abdominaux",{ph:2,eh:2}],
+["Maux de ventre, crampes à l'estomac ou aux intestins",{eh:2}],
+["Constipation, digestion lente",{ph:2,th:2}],
+["Selles plus fréquentes ou diarrhée",{tx:2}],
+["Brûlures d'estomac, reflux",{ph:2}],
+["Nausées",{eh:2,ph:1,pl:1}],
+["Rages de sucre ou fringales intenses, difficiles à contrôler",{ph:1,el:1,pl:1}]]],
+["Poids et métabolisme",[
+["Gras qui s'installe autour du ventre",{el:2,th:1}],
+["Prise de poids sur les hanches et les cuisses",{eh:2}],
+["Prise de poids malgré une alimentation inchangée",{th:2,el:1}],
+["Perte de poids sans effort",{tx:3}],
+["Toujours froid, frilosité",{th:4}],
+["Toujours chaud, mal à supporter la chaleur",{tx:3}],
+["Ralentissement général, gestes et pensées lents",{th:3}],
+["Tremblements des mains",{tx:4}],
+["Léger inconfort ou serrement à la gorge, voix enrouée ou cou gonflé",{th:1,tx:1,ph:1}]]],
+["Muscles, jambes et circulation",[
+["Rétention d'eau (bagues serrées, chevilles enflées)",{eh:2,ph:1,pl:1}],
+["Visage ou paupières bouffis le matin",{eh:2,th:2}],
+["Jambes lourdes, ou douleurs derrière les genoux",{ph:2,eh:1,el:1}],
+["Sensation de brûlure dans les jambes",{pl:2}],
+["Crampes aux jambes la nuit",{el:1,th:1}],
+["Impatiences, jambes sans repos",{el:1}],
+["Mains ou pieds froids",{el:1,th:2}],
+["Bleus qui apparaissent facilement",{el:1}],
+["Douleurs musculaires diffuses, type fibromyalgie",{el:2,pl:2}],
+["Muscles faibles, perte de muscle aux bras, aux cuisses ou aux joues",{al:2,el:1,th:1}],
+["Endurance et entrain à plat, manque d'élan",{al:2,th:1}],
+["Étourdissements, ou vertiges en changeant de position",{ph:2,el:1}],
+["Maux de tête ordinaires (serrement, pression, tête lourde)",{eh:1,el:1,ph:1}],
+["Migraines (douleur qui pulse, souvent d'un côté, avec nausées ou gêne à la lumière)",{eh:2,el:2}],
+["Douleur derrière la tête, près des oreilles ou à la nuque",{ph:2}]]],
+["Oreilles, yeux, bouche, nez",[
+["Oreilles qui piquent ou démangent à l'intérieur",{el:2}],
+["Acouphènes, sifflements dans les oreilles",{el:1,eh:1}],
+["Yeux secs, qui brûlent",{el:2}],
+["Paupière qui saute, petites contractions musculaires involontaires",{tx:1,el:1}],
+["Yeux plus saillants, regard fixe ou yeux irrités",{tx:2}],
+["Bouche sèche ou langue qui brûle",{el:2}],
+["Goût métallique ou changé dans la bouche",{el:1}],
+["Gencives sensibles ou qui saignent",{el:1}],
+["Nez bouché sans rhume",{eh:1,ph:1}],
+["Nez sec ou saignements de nez",{el:2,eh:1}],
+["Voix plus grave ou plus rauque qu'avant",{ah:2}]]],
+["Peau, cheveux, ongles",[
+["Peau plus sèche, plus mince ou moins ferme",{el:2,th:2}],
+["Démangeaisons de la peau sans éruption",{el:2}],
+["Sensation d'insectes qui marchent sur la peau",{el:3}],
+["Picotements ou engourdissements aux mains et aux pieds",{el:2,th:1}],
+["Urticaire, allergies plus réactives",{eh:2}],
+["Peau plus grasse ou boutons",{ph:2,ah:3}],
+["Taches brunes sur la peau, surtout au visage",{ph:1,eh:1}],
+["Poils plus nombreux ou plus foncés (menton, lèvre, ventre, ou là où vous appliquez la testostérone)",{ah:4,ph:1,pl:1}],
+["Cheveux plus fins ou qui tombent davantage sur toute la tête",{el:2,th:2,al:1}],
+["Cheveux qui se dégarnissent sur le dessus ou aux tempes",{ah:2}],
+["Sourcils qui s'amincissent, surtout vers l'extérieur",{th:2}],
+["Ongles cassants ou mous",{el:2,th:1}]]],
+
+["Articulations, tendons et dos",[
+["Douleurs ou raideurs articulaires",{el:3,th:1}],
+["Corps endolori ou sensation d'inflammation générale, raideurs au réveil",{el:2,pl:1}],
+["Douleurs aux hanches",{el:2,pl:1}],
+["Épaule raide, mouvements limités (épaule « gelée »)",{el:2,pl:1,th:1}],
+["Tendinites aux coudes ou aux épaules",{pl:2}],
+["Maux de bas du dos ou douleur sciatique",{pl:2,el:1}],
+["Mains engourdies la nuit ou douleur au poignet (canal carpien)",{el:1,pl:1}]]]];
+const L=["Pas du tout","Un peu","Moyennement","Beaucoup"];
+const Q=[],SEC=[];S.forEach((s,si)=>s[1].forEach(q=>{Q.push(q);SEC.push(si);}));
+const BLEED=Q.findIndex(q=>q[0].startsWith("Saignements"));
+const A=new Array(Q.length).fill(null);
+const $=id=>document.getElementById(id);
+const list=$('list');
+let n=0;
+list.innerHTML=S.map((s,si)=>'<div class="sec"><h3>'+s[0]+'</h3><span id="sc'+si+'"></span></div>'+s[1].map(q=>{const k=n++;return '<div class="q" id="q'+k+'"><div class="top"><span>Question '+(k+1)+' sur '+Q.length+'</span><span class="tick">✓ Répondu</span></div><p>'+q[0]+'</p>'+'<div class="opts" role="group" aria-label="Réponse" data-i="'+k+'">'+L.map((l,v)=>'<button type="button" data-v="'+v+'" aria-pressed="false">'+l+'</button>').join('')+'<button type="button" class="na" data-v="-1" aria-pressed="false">Ne s\'applique pas</button></div></div>';}).join('')).join('');
+
+function prog(){
+const d=A.filter(a=>a!==null).length;
+$('prog').textContent=d+' / '+Q.length+' symptômes';
+$('pbar').style.width=Math.round(d/Q.length*100)+'%';
+S.forEach((s,si)=>{let t=0,c=0;SEC.forEach((x,k)=>{if(x===si){t++;if(A[k]!==null)c++;}});$('sc'+si).textContent=c+' / '+t;});
+}
+prog();
+
+list.addEventListener('click',e=>{
+const b=e.target.closest('button[data-v]');if(!b)return;
+const g=b.parentElement,k=+g.dataset.i;A[k]=+b.dataset.v;
+g.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);});
+const c=$('q'+k);c.classList.add('done');c.classList.remove('miss');$('err').textContent='';prog();
+});
+
+$('next').onclick=()=>{
+const k=A.findIndex(a=>a===null);
+if(k<0){$('go').scrollIntoView({behavior:'smooth',block:'center'});return;}
+$('q'+k).scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+const tog=(cb,box)=>{$(cb).addEventListener('change',()=>{$(box).hidden=!$(cb).checked;});};
+tog('tE','boxE');document.querySelectorAll('.eF').forEach(c=>c.addEventListener('change',()=>{$('eD_'+c.value).hidden=!c.checked;}));
+const eForms=()=>[...document.querySelectorAll('.eF:checked')].map(c=>c.value);tog('tP','boxP');tog('tG','boxG');tog('tT','boxT');tog('tD','boxD');
+document.querySelectorAll('input[name=etape]').forEach(r=>r.addEventListener('change',()=>{$('cycleBox').hidden=r.value!=='cycles'||!r.checked;$('errEtape').textContent='';}));
+
+const N={eh:'Œstrogène élevé',el:'Œstrogène bas',ph:'Progestérone élevée',pl:'Progestérone basse'};
+N.ah='Testostérone ou DHEA élevée';N.al='Testostérone ou DHEA basse';N.th='Thyroïde ralentie';N.tx='Thyroïde accélérée';
+const C={eh:'#e0643a',el:'#3a86d8',ph:'#8a74d6',pl:'#1f9e76',ah:'#c2410c',al:'#0e7490',th:'#64748b',tx:'#d97706'};
+const K=['eh','el','ph','pl','ah','al','th','tx'];
+const ETAPE={cycles:'cycles réguliers',peri:'périménopause',meno:'ménopause',nsp:'étape incertaine'};
+function verdict(hi,lo,hiT,loT){const m=Math.max(hi,lo);if(m<15)return 'Peu de signes';const lvl=m>=35?'signes marqués':'signes modérés';const d=hi-lo;if(d>=10)return hiT+', '+lvl;if(d<=-10)return loT+', '+lvl;if(Math.min(hi,lo)>=15)return 'Signes des deux côtés';return (d>0?hiT:loT)+', signes légers';}
+let why={};
+const row=(lab,val,cls)=>'<div class="brow"><span>'+lab+'</span><div class="btrack"><div class="'+cls+'" style="width:'+val+'%;height:100%"></div></div><b>'+val+' %</b></div>';
+function gauge(title,lo,hi,loL,hiL,v,p,top){
+const w=(k,lab)=>{const own=top[k].filter(x=>x.d),sh=top[k].filter(x=>!x.d);let h='';
+if(own.length)h+='<p class="why"><b>'+lab+', signes propres :</b> '+own.slice(0,4).map(x=>esc(x.t)).join(' · ')+'</p>';
+if(sh.length)h+='<p class="why"><b>'+lab+', signes partagés :</b> '+sh.slice(0,4).map(x=>esc(x.t)).join(' · ')+'</p>';return h;};
+return '<div class="gauge"><div class="gh"><h3>'+title+'</h3><b>'+v+'</b></div>'+row(loL,p[lo],'fl')+row(hiL,p[hi],'fr')+w(lo,loL)+w(hi,hiL)+(why[lo].length?'<p class="why"><b>Moment, côté '+loL.toLowerCase()+' :</b> '+why[lo].join(' · ')+'</p>':'')+(why[hi].length?'<p class="why"><b>Moment, côté '+hiL.toLowerCase()+' :</b> '+why[hi].join(' · ')+'</p>':'')+(v==='Signes des deux côtés'?'<p class="why">Vos symptômes pointent des deux côtés. C\'est fréquent, car trop et pas assez donnent souvent des signes semblables. Un bilan sanguin aidera à trancher.</p>':'')+'</div>';}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rv=n=>{const x=document.querySelector('input[name='+n+']:checked');return x?x.value:'0';};
+function tmSync(){const et=document.querySelector('input[name=etape]:checked');const c=et&&(et.value==='cycles'||et.value==='peri');
+$('tmE').hidden=!$('tE').checked;$('tmP').hidden=!($('tP').checked||$('tG').checked);$('tmA').hidden=!($('tT').checked||$('tD').checked);$('tmC').hidden=!c;
+$('tmNone').hidden=!($('tmE').hidden&&$('tmP').hidden&&$('tmA').hidden&&$('tmC').hidden);}
+$('profil').addEventListener('change',tmSync);tmSync();
+document.querySelectorAll('[id^=tm] input[type=radio]').forEach(r=>{const mark=()=>{r.dataset.was=r.checked?'1':'';};
+r.addEventListener('pointerdown',mark);r.closest('label').addEventListener('pointerdown',mark);
+r.addEventListener('click',()=>{if(r.dataset.was==='1'){r.checked=false;}r.dataset.was='';feelSync();});});
+function feelSync(){document.querySelectorAll('.feelBox').forEach(b=>{const c=rv(b.dataset.chg);const show=c==='up'||c==='down';b.hidden=!show;if(!show)b.querySelectorAll('input').forEach(i=>i.checked=false);});}
+feelSync();
+let summary='';
+
+$('go').onclick=()=>{
+const et=document.querySelector('input[name=etape]:checked');
+const miss=A.map((a,k)=>a===null?k:-1).filter(k=>k>=0);
+if(!et){$('errEtape').textContent='Choisissez où vous en êtes pour adapter les résultats.';$('profil').scrollIntoView({behavior:'smooth'});return;}
+if(miss.length){miss.forEach(k=>$('q'+k).classList.add('miss'));$('err').textContent='Il reste '+miss.length+' question(s) sans réponse, encadrées en rouge.';$('q'+miss[0]).scrollIntoView({behavior:'smooth',block:'start'});return;}
+
+const p={},top={};
+K.forEach(a=>{const it=[];Q.forEach((q,k)=>{const w=q[1][a];if(w&&A[k]>=0)it.push({c:w*A[k],m:w*3,t:q[0].replace(/ \(répondez.*\)/,''),v:A[k],w:w,d:Object.entries(q[1]).reduce((t,[o,x])=>o===a?t:t+x,0)<=1});});
+const n=Math.min(6,it.length);
+const num=it.map(x=>x.c).sort((x,y)=>y-x).slice(0,n).reduce((t,x)=>t+x,0);
+const den=it.map(x=>x.m).sort((x,y)=>y-x).slice(0,n).reduce((t,x)=>t+x,0);
+p[a]=den?Math.round(num/den*100):0;
+top[a]=it.filter(x=>x.v>=2&&x.w>=2).sort((x,y)=>y.c-x.c);});
+why={};K.forEach(a=>why[a]=[]);
+const bump=(a,pts,t)=>{p[a]=Math.min(100,p[a]+pts);why[a].push(t);};
+[['E','e','eh','el','tE'],['P','p','ph','pl','tP'],['A','a','ah','al','tA']].forEach(([X,x,h,l])=>{
+if($('tm'+X).hidden)return;
+const w=rv(x+'When'),c=rv(x+'Chg'),f=rv(x+'Feel');
+if(w==='hi')bump(h,12,'symptômes pires peu après la prise');
+if(w==='lo')bump(l,12,'symptômes pires avant la dose suivante');
+if(c==='up'&&f==='pire')bump(h,15,'pire depuis une hausse de dose');
+if(c==='down'&&f==='pire')bump(l,15,'pire depuis une baisse ou un arrêt');});
+if(!$('tmC').hidden){const cw=rv('cWhen');if(cw==='pl')bump('pl',12,'symptômes surtout avant les règles');if(cw==='eh')bump('eh',12,'symptômes surtout autour de l\'ovulation');if(cw==='el')bump('el',12,'symptômes surtout pendant ou après les règles');}
+const te=verdict(p.eh,p.el,'Plutôt élevé','Plutôt bas');
+const tp=verdict(p.ph,p.pl,'Plutôt élevée','Plutôt basse');
+const ta=verdict(p.ah,p.al,'Plutôt élevées','Plutôt basses');
+const tt=verdict(p.tx,p.th,'Plutôt accélérée','Plutôt ralentie');
+const tD=$('tD').checked,df=$('dForme').value,dd=parseFloat($('dDose').value);
+const hypo=$('thHypo').checked,hyper=$('thHyper').checked,thMed=$('thMed').checked;
+const qi=t=>Q.findIndex(q=>q[0].startsWith(t));
+
+const age=parseInt($('age').value,10);
+const v=et.value,jour=parseInt($('jour').value,10);
+const tE=$('tE').checked,tPm=$('tP').checked,tG=$('tG').checked,tP=tPm||tG,tT=$('tT').checked,tC=$('tC').checked;
+const pf=$('pForme').value,pd=parseFloat($('pDose').value),ps=$('pSchema').value;
+const notes=[],alerts=[];
+
+if(v==='cycles'){
+let t='Avec des cycles réguliers, vos hormones changent beaucoup au fil du mois. L\'œstrogène domine dans la première moitié, la progestérone monte après l\'ovulation.';
+if(jour>=15&&jour<=28)t+=' Vous êtes probablement en deuxième moitié de cycle : des signes de progestérone plus élevée y sont normaux.';
+else if(jour>=1&&jour<=14)t+=' Vous êtes probablement en première moitié de cycle, où l\'œstrogène est naturellement plus présent.';
+notes.push(t+' Refaire le questionnaire à deux moments du cycle donne une image plus juste.');
+}
+if(v==='peri')notes.push('En périménopause, l\'œstrogène fait souvent des montagnes russes, parfois trop haut et parfois trop bas, alors que la progestérone baisse en premier. Des résultats « mixtes » ou qui changent d\'une semaine à l\'autre sont donc fréquents. Des bouffées de chaleur ou des sueurs à n\'importe quel moment du cycle orientent plutôt vers un manque d\'œstrogène; un SPM plus intense, des règles plus abondantes et de l\'anxiété, plutôt vers un manque de progestérone.');
+if(v==='meno'&&!tE&&!tP)notes.push('Après la ménopause sans traitement, l\'œstrogène et la progestérone sont naturellement bas. Si une note « élevée » ressort, elle vient plus probablement d\'autres causes que des hormones elles-mêmes.');
+if(v==='nsp')notes.push('Si vous ne savez pas où vous en êtes, notez la date de vos dernières règles et vos symptômes pendant quelques semaines : c\'est une information précieuse pour votre médecin.');
+if(age&&age<40&&(v==='peri'||v==='meno'))alerts.push('Des signes de périménopause ou de ménopause avant 40 ans méritent toujours une évaluation médicale.');
+if(tE&&eForms().filter(f=>f!=='vaginal').length>=2)notes.push('Vous combinez plusieurs formes d\'œstrogène, par exemple timbre et gel : leurs effets s\'additionnent. Comme l\'absorption par la peau varie d\'une personne à l\'autre, c\'est l\'ensemble qu\'il faut regarder pour savoir si la dose totale vous convient.');
+if(tE&&eForms().length===1&&eForms()[0]==='vaginal')notes.push('L\'œstrogène vaginal agit surtout localement : il soulage la sécheresse et la vessie, mais peu les bouffées de chaleur ou le sommeil.');
+if(tPm){
+if(pf==='micro'){
+notes.push('La progestérone prise par la bouche a un effet calmant et endormant connu. La somnolence au réveil et les rêves intenses en sont des effets fréquents.');
+const INS=qi('Difficulté à vous endormir'),NIG=qi('Rêves très intenses'),AGI=qi('Agitation intérieure');
+if((A[INS]>=2||A[AGI]>=2)&&A[NIG]>=1)notes.push('Chez certaines femmes, la progestérone orale a l\'effet inverse de celui attendu : au lieu de calmer, elle excite, avec insomnie, cauchemars ou parfois acouphènes. On parle de réaction paradoxale. Si vous vous reconnaissez, parlez-en à votre prescripteur : le moment de la prise ou la voie d\'administration peuvent parfois être revus.');
+if(pd&&((ps==='continu'&&pd>100)||(ps==='cyclique'&&pd>200)))notes.push('Votre dose de progestérone ('+pd+' mg) dépasse les doses habituelles indiquées dans la monographie de ce produit, soit 100 mg par jour en continu ou 200 mg certains jours du mois. Il peut y avoir de bonnes raisons à cela; si vos résultats penchent vers trop de progestérone, c\'est un bon point à discuter.');
+}
+}
+if(tG){const gf=$('gForme').value;
+if(gf==='sterilet')notes.push('Le stérilet hormonal libère un progestatif surtout dans l\'utérus, et peu passe dans le sang. Certaines femmes ressentent tout de même des effets sur l\'humeur, la peau ou les seins. S\'il protège votre utérus pendant un traitement d\'œstrogène, ne le retirez pas sans avis médical.');
+else notes.push('Un progestatif n\'est pas de la progestérone : c\'est une molécule synthétique qui agit sur les mêmes récepteurs, mais avec des effets un peu différents. Il n\'a pas l\'effet calmant et endormant de la progestérone, et certains progestatifs peuvent davantage causer humeur basse, ballonnements, peau grasse ou boutons. Dans vos résultats, la barre « Progestérone » reflète alors surtout les effets de ce progestatif.');
+if(tPm)notes.push('Vous prenez à la fois de la progestérone et un progestatif. Leurs effets s\'additionnent sur les mêmes récepteurs : c\'est un bon point à vérifier avec votre prescripteur.');}
+if(tE&&tP)notes.push('Sous THS, c\'est l\'équilibre entre les deux doses qui compte. Ne réduisez jamais la progestérone ou le progestatif vous-même : il protège l\'utérus contre les effets de l\'œstrogène.');
+if(tT)notes.push('La testostérone peut donner peau grasse, boutons, poils plus nombreux, irritabilité ou cheveux qui se dégarnissent quand la dose est trop forte. À l\'inverse, une libido et un entrain qui restent à plat peuvent indiquer une dose insuffisante. Une partie du gel peut aussi passer à l\'œstrogène dans le corps.');
+if(tD){
+if(df==='vaginal')notes.push('La DHEA en ovule vaginal (prastérone) agit surtout sur place, pour la sécheresse et l\'inconfort. Elle passe peu dans le reste du corps.');
+else notes.push('La DHEA est une « pré-hormone » : le corps la transforme en testostérone et en œstrogène. Elle peut donc faire monter les deux à la fois. Peau grasse, boutons, poils ou cheveux qui se dégarnissent sont les signes les plus fréquents d\'une dose trop forte.');
+notes.push('Au Canada, la DHEA n\'est pas en vente libre : elle s\'obtient sur ordonnance, en ovule vaginal ou en préparation magistrale. Les produits achetés en ligne ou à l\'étranger ne sont pas contrôlés et leur dose réelle peut varier.');
+}
+if((tT||tD)&&(tT&&tD))notes.push('Prendre testostérone et DHEA en même temps additionne leurs effets androgènes. Votre prescripteur voudra sans doute surveiller vos taux.');
+const VOX=qi('Voix plus grave'),CLI=qi('Clitoris');
+if((tT||(tD&&df!=='vaginal'))&&((VOX>=0&&A[VOX]>=1)||(CLI>=0&&A[CLI]>=1)))alerts.push('Une voix qui devient plus grave ou un clitoris qui grossit peuvent devenir permanents sous testostérone ou DHEA. Parlez-en rapidement à votre prescripteur, sans attendre le prochain suivi.');
+if(hypo||hyper||thMed){
+let t='La thyroïde et les hormones féminines se ressemblent beaucoup dans leurs symptômes : fatigue, humeur, poids, peau, cheveux, sommeil. Une partie de vos résultats peut venir de l\'une comme de l\'autre.';
+if(thMed)t+=' Avec un médicament pour la thyroïde, des signes de thyroïde accélérée (cœur rapide, tremblements, anxiété, insomnie) peuvent indiquer une dose trop forte, et des signes de thyroïde ralentie une dose insuffisante.';
+notes.push(t+' Les analyses habituelles sont la TSH, la T4 libre et parfois la T3 libre et les anticorps anti-TPO.');
+}
+if(thMed&&tE&&eForms().includes('comprime'))notes.push('L\'œstrogène pris en comprimé augmente une protéine qui « capte » l\'hormone thyroïdienne. Au début ou au changement d\'un tel traitement, la dose de médicament pour la thyroïde doit parfois être ajustée; un contrôle de la TSH est alors utile.');
+if(!hypo&&!hyper&&!thMed&&(p.th>=35||p.tx>=35))notes.push('Plusieurs de vos symptômes rappellent un trouble de la thyroïde. Si vous n\'avez pas eu de bilan récent, demandez une TSH à votre médecin : c\'est une prise de sang simple et courante.');
+if(p.tx>=40&&(hyper||thMed))alerts.push('Vous avez plusieurs signes de thyroïde accélérée. Parlez-en à votre médecin prochainement, surtout si votre cœur bat vite au repos.');
+if(tC)notes.push('La contraception hormonale remplace vos propres hormones par des hormones synthétiques. Les résultats reflètent alors surtout la façon dont votre corps réagit à ce produit.');
+if($('fMed').checked)notes.push('Certains antidépresseurs ou anxiolytiques peuvent causer somnolence, baisse de libido, prise de poids ou sueurs.');
+const MIG=qi('Migraines');if(MIG>=0&&A[MIG]>=2&&((tE&&eForms().includes('comprime'))||tC))alerts.push('Vous avez des migraines et prenez de l\'œstrogène en comprimé ou une contraception hormonale. Si vos migraines s\'accompagnent d\'une aura (zigzags lumineux, vision brouillée ou engourdissements avant la douleur), parlez-en à votre médecin : c\'est une information importante pour le choix du traitement.');
+if(BLEED>=0&&A[BLEED]>=1&&v==='meno')alerts.push('Vous indiquez des saignements alors que vous êtes ménopausée. Même sous THS, un saignement inattendu doit être signalé à votre médecin.');
+
+let r='<h2>4. Vos résultats</h2>';
+alerts.forEach(a=>r+='<div class="alert">'+a+'</div>');
+const cl=v=>/^Plutôt (bas|ralentie)/.test(v)?'cLo':/^Plutôt (élev|accél)/.test(v)?'cHi':'';
+r+='<div class="ov">'+[['Œstrogène',te],['Progestérone',tp],['Testostérone et DHEA',ta],['Thyroïde',tt]].map(([n,v])=>'<div><span>'+n+'</span><b class="'+(/légers/.test(v)?'':cl(v))+'">'+v.split(',')[0]+(/légers/.test(v)?' (léger)':'')+'</b></div>').join('')+'</div>';
+r+=gauge('Œstrogène','el','eh','Bas','Élevé',te,p,top);
+r+=gauge('Progestérone','pl','ph','Basse','Élevée',tp,p,top);
+r+=gauge('Testostérone et DHEA','al','ah','Basses','Élevées',ta,p,top);
+r+=gauge('Thyroïde','th','tx','Ralentie','Accélérée',tt,p,top);
+r+='<p class="hint">Pour chaque hormone, la barre bleue mesure les signes d\'un taux plutôt bas et la barre orange, ceux d\'un taux plutôt élevé. Les deux peuvent être longues en même temps. Sous chaque barre, les « signes propres » ne pointent que vers cette hormone : ce sont les plus parlants. Les « signes partagés » peuvent aussi venir d\'une autre hormone. Certains signes clés, comme les bouffées de chaleur, la sécheresse vaginale ou la somnolence le matin après la progestérone, comptent davantage. Le moment de vos symptômes peut aussi allonger une barre. Chaque pourcentage mesure l\'intensité de vos 6 symptômes les plus marqués pour ce côté : quelques symptômes forts suffisent donc à faire bouger le thermomètre, même si vous n\'avez pas toute la liste. Retenez aussi que, pour les hormones, trop c\'est souvent comme pas assez : anxiété, palpitations, insomnie, fatigue ou jambes lourdes peuvent venir d\'un excès comme d\'un manque. Seule une prise de sang, interprétée avec vos symptômes, permet de trancher.</p>';
+if(notes.length){r+='<h3 style="margin-top:1.5rem">Ce qu\'il faut savoir dans votre situation</h3>';notes.forEach(t=>r+='<div class="note">'+t+'</div>');}
+r+='<div class="actions"><button type="button" id="copy">Copier mes résultats</button><button type="button" id="again">Recommencer</button></div><p class="hint" id="copyMsg"></p><div id="copyBox"></div>';
+$('res').innerHTML=r;
+
+const trt=[];
+if(tE){const ef=[...document.querySelectorAll('.eF:checked')].map(c=>c.dataset.l+($('eDose_'+c.value).value.trim()?' '+$('eDose_'+c.value).value.trim():''));trt.push('œstrogène'+(ef.length?' : '+ef.join(' + '):''));}
+if(tPm)trt.push('progestérone '+$('pForme').selectedOptions[0].text.toLowerCase()+(pd?' '+pd+' mg ('+(ps==='continu'?'tous les jours':'certains jours')+')':''));
+if(tG)trt.push('progestatif : '+$('gForme').selectedOptions[0].text.toLowerCase()+($('gNom').value.trim()?' ('+$('gNom').value.trim()+')':''));
+if(tT)trt.push('testostérone '+$('tForme').value.toLowerCase()+($('tDose').value?' '+$('tDose').value:''));
+if(tD)trt.push('DHEA '+$('dForme').selectedOptions[0].text.toLowerCase()+(dd?' '+dd+' mg':''));
+if(tC)trt.push('contraception hormonale');
+const thy=[];if(hypo)thy.push('hypothyroïdie');if(hyper)thy.push('hyperthyroïdie');if(thMed)thy.push('médicament pour la thyroïde');
+const freq=Q.map((q,k)=>A[k]>=2?'- '+q[0].replace(/ \(répondez.*\)/,'')+' : '+L[A[k]].toLowerCase():null).filter(Boolean);
+summary='Thermomètre hormonal\n'+(age?'Âge : '+age+' ans\n':'')+'Étape : '+ETAPE[v]+(v==='cycles'&&jour?' (jour '+jour+' du cycle)':'')+'\nTraitement : '+(trt.length?trt.join('; '):'aucun')+(thy.length?'\nThyroïde : '+thy.join(', '):'')+'\n\nŒstrogène : '+te.toLowerCase()+' (élevé '+p.eh+' %, bas '+p.el+' %)\nProgestérone : '+tp.toLowerCase()+' (élevée '+p.ph+' %, basse '+p.pl+' %)\nTestostérone et DHEA : '+ta.toLowerCase()+' (élevées '+p.ah+' %, basses '+p.al+' %)\nThyroïde : '+tt.toLowerCase()+' (ralentie '+p.th+' %, accélérée '+p.tx+' %)\n\nSymptômes souvent ou toujours présents :\n'+(freq.length?freq.join('\n'):'aucun');
+
+$('copy').onclick=async()=>{
+try{await navigator.clipboard.writeText(summary);$('copyMsg').textContent='Copié. Vous pouvez le coller dans un courriel ou une note pour votre rendez-vous.';}
+catch(e){$('copyBox').innerHTML='<textarea id="ta" readonly></textarea>';$('ta').value=summary;$('ta').focus();$('ta').select();$('copyMsg').textContent='Sélectionnez le texte ci-dessous et copiez-le.';}
+};
+$('again').onclick=()=>{
+A.fill(null);list.querySelectorAll('button').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');});
+list.querySelectorAll('.q').forEach(x=>x.classList.remove('done','miss'));$('res').innerHTML='';prog();
+window.scrollTo({top:0,behavior:'smooth'});
+};
+$('res').scrollIntoView({behavior:'smooth'});
+};
+}
+</script>
+</body>
+</html>
